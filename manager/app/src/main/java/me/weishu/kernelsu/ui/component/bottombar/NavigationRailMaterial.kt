@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalMainPagerState
@@ -66,12 +67,16 @@ internal fun NavigationRailMaterial(
 ) {
     val mainPagerState = LocalMainPagerState.current
 
-    val items = listOf(
+    val fullFeatured = Natives.isFullFeatured()
+    // Limited mode only exposes Home (page 0) and Settings (page 1 there).
+    val allItems = listOf(
         Triple(R.string.home, Icons.Filled.Home, Icons.Outlined.Home),
         Triple(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield),
         Triple(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension),
         Triple(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings)
     )
+    val pages = if (fullFeatured) listOf(0, 1, 2, 3) else listOf(0, 3)
+    val items = pages.map { allItems[it] }
 
     val scope = rememberCoroutineScope()
     val expanded = state.targetValue == WideNavigationRailValue.Expanded
